@@ -4,6 +4,8 @@ import { Logo } from './Logo'
 import { PILLARS, serviceHref, servicesInPillar } from '@/content/services'
 import type { SiteSetting } from '@/payload-types'
 import { TrackedWhatsAppLink } from '@/components/analytics/TrackedWhatsAppLink'
+import { SocialLinks } from './SocialLinks'
+import { SOCIAL_WHATSAPP } from '@/lib/social'
 
 const COMPANY = [
   { href: '/services', label: 'All services' },
@@ -55,6 +57,12 @@ export function Footer({ settings }: { settings: SiteSetting }) {
                 </TrackedWhatsAppLink>
               ) : null}
             </div>
+
+            <SocialLinks
+              className="mt-6"
+              whatsappHref={settings.whatsapp || SOCIAL_WHATSAPP.href}
+              whatsappPlacement="footer"
+            />
           </div>
 
           <div className="grid grid-cols-2 gap-10 sm:grid-cols-3 lg:col-span-8 lg:grid-cols-5 lg:gap-6">

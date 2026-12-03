@@ -1,10 +1,11 @@
 import { pageMetadata } from '@/lib/seo'
-import { Clock, EnvelopeSimple, MapPin, Phone, WhatsappLogo } from '@phosphor-icons/react/dist/ssr'
+import { Clock, EnvelopeSimple, MapPin, Phone, ShareNetwork, WhatsappLogo } from '@phosphor-icons/react/dist/ssr'
 import { ContactForm } from '@/components/site/ContactForm'
 import { SplitHeading } from '@/components/site/motion'
 import { Reveal } from '@/components/site/Reveal'
 import { getSiteSettings } from '@/lib/payload'
 import { TrackedWhatsAppLink } from '@/components/analytics/TrackedWhatsAppLink'
+import { SocialLinks } from '@/components/site/SocialLinks'
 
 export const metadata = pageMetadata({ path: '/contact' })
 
@@ -102,6 +103,16 @@ export default async function ContactPage({ searchParams }: Props) {
                     </div>
                   </div>
                 ) : null}
+
+                <div className="flex items-start gap-4 border-t border-hairline pt-6">
+                  <ShareNetwork size={20} weight="duotone" aria-hidden="true" className="mt-0.5 shrink-0 text-accent-text" />
+                  <div>
+                    <dt className="t-meta text-slate">Follow us</dt>
+                    <dd className="mt-1">
+                      <SocialLinks />
+                    </dd>
+                  </div>
+                </div>
               </dl>
             </Reveal>
           </div>
