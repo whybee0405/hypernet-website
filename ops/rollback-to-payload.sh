@@ -16,6 +16,7 @@ flock -n 9 || { echo 'A deployment is running'; exit 1; }
 docker image inspect hypernet-website:payload-rollback >/dev/null
 docker volume inspect hypernet_db-data hypernet_media-data >/dev/null
 [ -f /etc/nginx/sites-available/hypernet.before-cloudia ] || { echo 'Saved nginx config missing'; exit 1; }
+[ -f /etc/nginx/conf.d/hypernet-security.conf.before-cloudia ] || { echo 'Saved nginx limits missing'; exit 1; }
 
 workdir="$(mktemp -d)"
 git show pre-cloudia-cms:compose.yaml > "$workdir/compose.yaml"
@@ -29,6 +30,7 @@ docker compose -p hypernet --project-directory /var/www/html \
   -f "$workdir/compose.yaml" -f "$workdir/compose.override.yaml" up -d --no-build web
 
 sudo cp /etc/nginx/sites-available/hypernet.before-cloudia /etc/nginx/sites-available/hypernet
+sudo cp /etc/nginx/conf.d/hypernet-security.conf.before-cloudia /etc/nginx/conf.d/hypernet-security.conf
 sudo nginx -t
 sudo systemctl reload nginx
 echo 'Payload site restored. Check https://hypernet.co.za/ and /admin.'
