@@ -38,3 +38,8 @@ DEPLOYMENT.md
 
 # Audit evidence is retained on the host, not in production build layers.
 docs
+
+# CloudIA CMS: real settings, backups and the WebP cache stay on the server.
+cloudia/cms.env
+cms-backups
+.optimized-media

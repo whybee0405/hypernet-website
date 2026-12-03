@@ -1,21 +1,23 @@
+# Production limits for the 1 vCPU / 2 GB server. Ceilings, not reservations:
+# the two services together idle well under 512 MB.
 services:
-  seed:
-    cpus: 0.60
-    mem_limit: 900m
-    mem_reservation: 256m
-    memswap_limit: 2500m
-    pids_limit: 256
-    environment:
-      NODE_OPTIONS: --max-old-space-size=768
+  cms:
+    cpus: 0.50
+    mem_limit: 448m
+    mem_reservation: 96m
+    memswap_limit: 896m
+    pids_limit: 128
+    security_opt:
+      - no-new-privileges:true
   web:
     ports: !override
       - "127.0.0.1:${HYPERNET_PORT:-3060}:3000"
     cpus: 0.60
-    mem_limit: 768m
-    mem_reservation: 256m
-    memswap_limit: 1536m
+    mem_limit: 640m
+    mem_reservation: 160m
+    memswap_limit: 1280m
     pids_limit: 256
     environment:
-      NODE_OPTIONS: --max-old-space-size=512
+      NODE_OPTIONS: --max-old-space-size=384
     security_opt:
       - no-new-privileges:true

@@ -1,8 +1,7 @@
 import { CONTACT_EMAIL, CONTACT_PHONE, CONTACT_PHONE_HREF, COMPANY_ADDRESS, WHATSAPP_HREF } from './contact'
 import 'server-only'
 import { cache } from 'react'
-import { getPayload, type Where } from 'payload'
-import config from '@payload-config'
+import { createCloudia, type PayloadWhere } from '@cloudia-cms/client'
 import type {
   CaseStudy,
   HomePage,
@@ -13,15 +12,38 @@ import type {
   Testimonial,
 } from '../payload-types'
 
-export const getClient = cache(async () => getPayload({ config }))
+/**
+ * The site's one data layer. Content comes from the CloudIA CMS container over
+ * the Docker network (CLOUDIA_URL, http://cms:8787 in compose), through its
+ * Payload-compatible API, so documents keep the shapes in payload-types.ts.
+ *
+ * The CMS serves published entries only: there is no draft filter to forget
+ * here, and nothing on this path can return unpublished work. Every request
+ * carries the `cms` tag, which the publish webhook (src/app/hooks/revalidate)
+ * purges together with the prerendered pages.
+ *
+ * The file keeps its old name so the pages importing `@/lib/payload` did not
+ * have to change in the same commit as the CMS swap.
+ */
+export const CMS_TAG = 'cms'
+
+const cmsUrl = () => {
+  const url = process.env.CLOUDIA_URL
+  if (!url) throw new Error('CLOUDIA_URL is not set. It is the CMS address the server reaches, e.g. http://cms:8787.')
+  return url
+}
+
+export const getClient = cache(async () =>
+  createCloudia({ url: cmsUrl(), requestInit: { next: { tags: [CMS_TAG] } } }),
+)
 
 /* -------------------------------------------------------------------------- */
 /* Globals                                                                     */
 /* -------------------------------------------------------------------------- */
 
 export const getSiteSettings = cache(async (): Promise<SiteSetting> => {
-  const payload = await getClient()
-  const settings = await payload.findGlobal({ slug: 'site-settings', depth: 1 })
+  const cms = await getClient()
+  const settings = await cms.findGlobal<SiteSetting>({ slug: 'site-settings', depth: 1 })
   return {
     ...settings,
     email: CONTACT_EMAIL,
@@ -33,8 +55,8 @@ export const getSiteSettings = cache(async (): Promise<SiteSetting> => {
 })
 
 export const getHomePage = cache(async (): Promise<HomePage> => {
-  const payload = await getClient()
-  return payload.findGlobal({ slug: 'home-page', depth: 2 })
+  const cms = await getClient()
+  return cms.findGlobal<HomePage>({ slug: 'home-page', depth: 2 })
 })
 
 /* -------------------------------------------------------------------------- */
@@ -42,34 +64,39 @@ export const getHomePage = cache(async (): Promise<HomePage> => {
 /* -------------------------------------------------------------------------- */
 
 /**
+ * The whole media library, read once per render.
+ *
+ * CloudIA CMS 2.1.1's Payload-compatible media list ignores `where`, so lookups
+ * by filename happen here instead. The list holds at most 100 documents; the
+ * library has 22, and a missing file logs rather than failing the page.
+ */
+const getMediaLibrary = cache(async (): Promise<Media[]> => {
+  const cms = await getClient()
+  const result = await cms.find<Media>({ collection: 'media', limit: 100, depth: 0 })
+  if (result.totalDocs > result.docs.length) {
+    console.warn(`Media library has ${result.totalDocs} files; only the first ${result.docs.length} are searched by filename.`)
+  }
+  return result.docs
+})
+
+/**
  * Look a library image up by its filename.
  *
  * Static marketing pages reference their supporting photography this way so the
  * alt text and the generated size variants still come from the CMS record,
- * rather than hardcoding a path into public/media and losing both.
+ * rather than hardcoding a path and losing both.
  */
 export const getMediaByFilename = cache(async (filename: string): Promise<Media | null> => {
-  const payload = await getClient()
-  const result = await payload.find({
-    collection: 'media',
-    where: { filename: { equals: filename } },
-    limit: 1,
-  })
-  return result.docs[0] ?? null
+  const library = await getMediaLibrary()
+  return library.find((doc) => doc.filename === filename) ?? null
 })
 
 /** Batch variant, so a page resolves all of its imagery in one round trip. */
 export const getMediaMap = cache(
   async (...filenames: string[]): Promise<Record<string, Media | null>> => {
-    const payload = await getClient()
-    const result = await payload.find({
-      collection: 'media',
-      where: { filename: { in: filenames } },
-      limit: filenames.length,
-    })
-
+    const library = await getMediaLibrary()
     return Object.fromEntries(
-      filenames.map((name) => [name, result.docs.find((doc) => doc.filename === name) ?? null]),
+      filenames.map((name) => [name, library.find((doc) => doc.filename === name) ?? null]),
     )
   },
 )
@@ -78,50 +105,37 @@ export const getMediaMap = cache(
 /* Articles                                                                    */
 /* -------------------------------------------------------------------------- */
 
-/**
- * Published-only constraint for drafted collections.
- *
- * The Local API runs with overrideAccess on by default, so a collection's
- * `read` access control does NOT gate these queries the way it gates the REST
- * API. Without this the public site would happily serve an unpublished draft at
- * its real URL. The filter is explicit here rather than implied, and it is
- * lifted only when Next's draft mode is on, which only an authenticated editor
- * can turn on through the preview route.
+/*
+ * The `draft` arguments are kept so the pages' calls stay valid, but they no
+ * longer widen anything: previews of unpublished work come from the CMS's own
+ * preview links, not from Next's draft mode.
  */
-const PUBLISHED: Where = { _status: { equals: 'published' } }
-
-const withPublished = (draft: boolean, where?: Where): Where | undefined => {
-  if (draft) return where
-  return where ? { and: [where, PUBLISHED] } : PUBLISHED
-}
 
 export const getPosts = cache(
   async ({
     limit = 12,
     category,
-    draft = false,
   }: { limit?: number; category?: string; draft?: boolean } = {}): Promise<Post[]> => {
-    const payload = await getClient()
-    const result = await payload.find({
+    const cms = await getClient()
+    const where: PayloadWhere | undefined = category ? { category: { equals: category } } : undefined
+    const result = await cms.find<Post>({
       collection: 'posts',
       limit,
       depth: 2,
-      draft,
       sort: '-publishedAt',
-      where: withPublished(draft, category ? { category: { equals: category } } : undefined),
+      where,
     })
     return result.docs
   },
 )
 
-export const getPostBySlug = cache(async (slug: string, draft = false): Promise<Post | null> => {
-  const payload = await getClient()
-  const result = await payload.find({
+export const getPostBySlug = cache(async (slug: string, _draft = false): Promise<Post | null> => {
+  const cms = await getClient()
+  const result = await cms.find<Post>({
     collection: 'posts',
-    where: withPublished(draft, { slug: { equals: slug } }),
+    where: { slug: { equals: slug } },
     limit: 1,
     depth: 2,
-    draft,
   })
   return result.docs[0] ?? null
 })
@@ -134,30 +148,27 @@ export const getCaseStudies = cache(
   async ({
     limit = 12,
     featured,
-    draft = false,
   }: { limit?: number; featured?: boolean; draft?: boolean } = {}): Promise<CaseStudy[]> => {
-    const payload = await getClient()
-    const result = await payload.find({
+    const cms = await getClient()
+    const result = await cms.find<CaseStudy>({
       collection: 'case-studies',
       limit,
       depth: 2,
-      draft,
       sort: '-publishedAt',
-      where: withPublished(draft, featured ? { featured: { equals: true } } : undefined),
+      where: featured ? { featured: { equals: true } } : undefined,
     })
     return result.docs
   },
 )
 
 export const getCaseStudyBySlug = cache(
-  async (slug: string, draft = false): Promise<CaseStudy | null> => {
-    const payload = await getClient()
-    const result = await payload.find({
+  async (slug: string, _draft = false): Promise<CaseStudy | null> => {
+    const cms = await getClient()
+    const result = await cms.find<CaseStudy>({
       collection: 'case-studies',
-      where: withPublished(draft, { slug: { equals: slug } }),
+      where: { slug: { equals: slug } },
       limit: 1,
       depth: 2,
-      draft,
     })
     return result.docs[0] ?? null
   },
@@ -172,8 +183,8 @@ export const getCaseStudyBySlug = cache(
  * publish only verified plan and support figures.
  */
 export const getPlans = cache(async (): Promise<Plan[]> => {
-  const payload = await getClient()
-  const result = await payload.find({
+  const cms = await getClient()
+  const result = await cms.find<Plan>({
     collection: 'plans',
     limit: 10,
     sort: 'order',
@@ -183,8 +194,8 @@ export const getPlans = cache(async (): Promise<Plan[]> => {
 })
 
 export const getTestimonials = cache(async (limit = 6): Promise<Testimonial[]> => {
-  const payload = await getClient()
-  const result = await payload.find({
+  const cms = await getClient()
+  const result = await cms.find<Testimonial>({
     collection: 'testimonials',
     limit,
     depth: 1,

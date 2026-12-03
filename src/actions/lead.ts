@@ -1,10 +1,9 @@
 'use server'
 
+import { headers } from 'next/headers'
+import { isIP } from 'node:net'
 import { redirect } from 'next/navigation'
 import { allowLeadAttempt } from '@/lib/lead-rate-limit'
-
-import { getPayload } from 'payload'
-import config from '@payload-config'
 
 export type LeadState = {
   status: 'idle' | 'success' | 'error'
@@ -30,13 +29,37 @@ const clean = (value: FormDataEntryValue | null) =>
   typeof value === 'string' ? value.trim() : ''
 
 /**
- * Contact form handler.
+ * Stores the enquiry in the CMS's private `leads` form over the Docker network.
  *
- * Writes through Payload's Local API, which bypasses access control. That is
- * why the Leads collection denies `create` to everyone: the only way a document
- * lands in it is this action, so the public REST endpoint cannot be used to
- * stuff the enquiry list.
+ * nginx does not forward /api/leads, so this action is the only way in. The CMS
+ * checks the origin against the site's domains, validates the fields again,
+ * throttles per visitor (keyed on the X-Forwarded-For we pass, trusted because
+ * TRUST_PROXY=1 in cloudia/cms.env), and never returns submissions through any
+ * read API.
  */
+async function storeLead(data: Record<string, string | undefined>): Promise<void> {
+  const cms = process.env.CLOUDIA_URL
+  const site = process.env.NEXT_PUBLIC_SERVER_URL
+  if (!cms || !site) throw new Error('CLOUDIA_URL and NEXT_PUBLIC_SERVER_URL must be set to store enquiries.')
+  const visitor = (await headers()).get('x-real-ip') || ''
+  const response = await fetch(`${cms.replace(/\/$/, '')}/api/leads`, {
+    method: 'POST',
+    cache: 'no-store',
+    signal: AbortSignal.timeout(10_000),
+    headers: {
+      'Content-Type': 'application/json',
+      Accept: 'application/json',
+      Origin: new URL(site).origin,
+      ...(isIP(visitor) ? { 'X-Forwarded-For': visitor } : {}),
+    },
+    body: JSON.stringify(data),
+  })
+  if (!response.ok) {
+    const body = await response.text().catch(() => '')
+    throw new Error(`CMS refused the enquiry: ${response.status} ${body.slice(0, 300)}`)
+  }
+}
+
 export async function submitLead(_previous: LeadState, formData: FormData): Promise<LeadState> {
   if (!(await allowLeadAttempt())) {
     return { status: 'error', message: 'Too many attempts. Please wait a few minutes, call 010 013 3100 or email info@hypernet.co.za.' }
@@ -77,23 +100,15 @@ export async function submitLead(_previous: LeadState, formData: FormData): Prom
   }
 
   try {
-    const payload = await getPayload({ config })
-
-    await payload.create({
-      collection: 'leads',
-      data: {
-        name,
-        business: business || undefined,
-        email,
-        phone,
-        interest: interest as (typeof INTERESTS)[number],
-        message: message || undefined,
-        source,
-        status: 'new',
-      },
-      overrideAccess: true,
+    await storeLead({
+      name,
+      business: business || undefined,
+      email,
+      phone,
+      interest,
+      message: message || undefined,
+      source,
     })
-
   } catch (error) {
     console.error('Lead submission failed', error)
     return {

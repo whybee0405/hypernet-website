@@ -7,8 +7,8 @@ import { MobileActionBar } from '@/components/site/MobileActionBar'
 import './(site)/globals.css'
 
 /**
- * 404 for URLs that match no route at all. The app has two root layouts (the
- * site and the Payload admin), so there is no single layout for a normal
+ * 404 for URLs that match no route at all. The root layout lives inside the
+ * (site) route group, so there is no layout above every route for a normal
  * not-found.tsx to render inside; this page ships its own document. It does not depend on a CMS query, so recovery works when content is unavailable.
  */
 

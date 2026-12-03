@@ -1,64 +1,39 @@
-# Everything here is namespaced under "hypernet" so it cannot collide with the
-# other projects on this Docker Desktop. That means:
-#   containers  hypernet-web, hypernet-seed
-#   image       hypernet-website:local
-#   volumes     hypernet_db-data, hypernet_media-data
+# Everything here is namespaced under "hypernet" so it cannot collide with
+# other projects on the same Docker host. That means:
+#   containers  hypernet-web, hypernet-cms
+#   images      hypernet-website:local, ghcr.io/whybee0405/cloudia-cms:<cloudia/cms-version>
+#   volumes     hypernet_cms-data (CMS database and uploads), hypernet_optimized-media (WebP cache)
 #   network     hypernet_net
-#   host port   3060
+#   host ports  3060 (site), 3061 (CMS), both on loopback behind nginx
 #
-# Override any of the HYPERNET_* values below in .env, which compose reads
-# automatically. See .env.example.
+# Volumes you must not delete: hypernet_cms-data holds every page, article and
+# enquiry. Until the Payload rollback window closes (see docs/CLOUDIA-CMS.md),
+# hypernet_db-data and hypernet_media-data must stay too: they are no longer
+# mounted here, but they are the rollback.
+#
+# Override the HYPERNET_* values in .env, which compose reads automatically.
+# See .env.example. CMS settings live in cloudia/cms.env (cloudia/cms.env.example).
 name: hypernet
 
-x-app-env: &app-env
-  NODE_ENV: production
-  DATABASE_URI: file:/app/data/hypernet.db
-  MEDIA_DIR: /app/public/media
-  NEXT_PUBLIC_SERVER_URL: ${HYPERNET_PUBLIC_URL:-http://localhost:3060}
-  PAYLOAD_SECRET: ${HYPERNET_PAYLOAD_SECRET:?set HYPERNET_PAYLOAD_SECRET in .env}
-  PREVIEW_SECRET: ${HYPERNET_PREVIEW_SECRET:?set HYPERNET_PREVIEW_SECRET in .env}
-
 services:
-  # Applies any pending migrations on every start, then seeds placeholder
-  # content only the first time. The marker file is what makes that decision,
-  # not the database file, because the migration step creates the database
-  # before the seed step ever runs. Restarting the stack therefore never wipes
-  # content the client has entered.
-  seed:
-    container_name: hypernet-seed
-    image: hypernet-website-seed:local
-    build:
-      context: .
-      target: builder
-      args:
-        NEXT_PUBLIC_SERVER_URL: ${HYPERNET_PUBLIC_URL:-http://localhost:3060}
+  # CloudIA CMS: dashboard at /admin, content over its Payload-compatible API.
+  # Its models come from cloudia/cloudia.config.ts, applied at every start.
+  cms:
+    container_name: hypernet-cms
+    image: ghcr.io/whybee0405/cloudia-cms:${CLOUDIA_CMS_VERSION:?export CLOUDIA_CMS_VERSION=$(cat cloudia/cms-version)}
+    env_file: ./cloudia/cms.env
     environment:
-      <<: *app-env
-      SEED_ADMIN_EMAIL: ${HYPERNET_ADMIN_EMAIL:-hello@hypernet.co.za}
-      SEED_ADMIN_PASSWORD: ${HYPERNET_ADMIN_PASSWORD:?set HYPERNET_ADMIN_PASSWORD in .env}
-    command:
-      - /bin/sh
-      - -lc
-      - |
-        set -e
-        npm run migrate
-        if [ -f /app/data/.seeded ]; then
-          echo "Content already seeded. Leaving the database alone."
-        else
-          echo "Fresh volume detected. Seeding placeholder content."
-          npm run seed
-          touch /app/data/.seeded
-        fi
-        # This container runs as root so it can write to a brand new volume.
-        # The web container runs as the unprivileged node user, so hand the
-        # volumes over before exiting or every write from the running site
-        # fails with SQLITE_READONLY.
-        chown -R 1000:1000 /app/data /app/public/media
+      NODE_ENV: production
+      TZ: Africa/Johannesburg
+    ports:
+      - "127.0.0.1:${HYPERNET_CMS_PORT:-3061}:8787"
     volumes:
-      - db-data:/app/data
-      - media-data:/app/public/media
+      - cms-data:/app/data
+      - ./cloudia:/app/site-config:ro
+      # Owned by uid 1000; ops/deploy.sh creates it. Copied off the server by the host backup.
+      - ./cms-backups:/app/backups
     networks: [net]
-    restart: "no"
+    restart: unless-stopped
 
   web:
     container_name: hypernet-web
@@ -69,23 +44,26 @@ services:
       args:
         NEXT_PUBLIC_SERVER_URL: ${HYPERNET_PUBLIC_URL:-http://localhost:3060}
     depends_on:
-      seed:
-        condition: service_completed_successfully
+      cms:
+        condition: service_healthy
     environment:
-      <<: *app-env
+      NODE_ENV: production
       PORT: "3000"
       HOSTNAME: 0.0.0.0
+      NEXT_PUBLIC_SERVER_URL: ${HYPERNET_PUBLIC_URL:-http://localhost:3060}
+      CLOUDIA_URL: http://cms:8787
+      CLOUDIA_WEBHOOK_SECRET: ${HYPERNET_CLOUDIA_WEBHOOK_SECRET:?set HYPERNET_CLOUDIA_WEBHOOK_SECRET in .env}
+      OPTIMIZED_MEDIA_DIR: /app/.optimized-media
     ports:
       - "${HYPERNET_PORT:-3060}:3000"
     volumes:
-      - db-data:/app/data
-      - media-data:/app/public/media
+      - optimized-media:/app/.optimized-media
     networks: [net]
     restart: unless-stopped
 
 volumes:
-  db-data:
-  media-data:
+  cms-data:
+  optimized-media:
 
 networks:
   net:

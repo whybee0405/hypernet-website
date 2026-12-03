@@ -1,0 +1,1800 @@
+{
+  "generatedAt": "2026-12-03T08:43:03.674Z",
+  "collections": [
+    {
+      "slug": "posts",
+      "label": "Articles",
+      "useAsTitle": "title",
+      "upload": false,
+      "imageSizes": [],
+      "auth": false,
+      "drafts": true,
+      "fields": [
+        {
+          "type": "text",
+          "name": "title",
+          "label": "Title",
+          "required": true
+        },
+        {
+          "type": "textarea",
+          "name": "excerpt",
+          "label": "Excerpt",
+          "required": true,
+          "maxLength": 220,
+          "description": "One or two plain sentences. Shown on cards and in search results."
+        },
+        {
+          "type": "upload",
+          "name": "heroImage",
+          "label": "Hero Image",
+          "required": true,
+          "relationTo": "media"
+        },
+        {
+          "type": "richText",
+          "name": "content",
+          "label": "Content",
+          "required": true
+        },
+        {
+          "type": "select",
+          "name": "category",
+          "label": "Category",
+          "required": true,
+          "defaultValue": "connectivity",
+          "options": [
+            {
+              "label": "Connectivity",
+              "value": "connectivity"
+            },
+            {
+              "label": "VoIP",
+              "value": "voip"
+            },
+            {
+              "label": "Support",
+              "value": "support"
+            },
+            {
+              "label": "Running a business",
+              "value": "business"
+            }
+          ]
+        },
+        {
+          "type": "relationship",
+          "name": "author",
+          "label": "Author",
+          "relationTo": "users"
+        },
+        {
+          "type": "date",
+          "name": "publishedAt",
+          "label": "Published At",
+          "required": true
+        },
+        {
+          "type": "number",
+          "name": "readingMinutes",
+          "label": "Reading Minutes",
+          "description": "Rounded reading time in minutes."
+        },
+        {
+          "type": "checkbox",
+          "name": "featured",
+          "label": "Featured",
+          "description": "Featured articles lead the blog index and the homepage strip.",
+          "defaultValue": false
+        },
+        {
+          "type": "text",
+          "name": "slug",
+          "label": "Slug",
+          "required": true,
+          "description": "Used in the URL. Changing this breaks existing links and search rankings."
+        },
+        {
+          "type": "group",
+          "name": "seo",
+          "label": "Search & social",
+          "fields": [
+            {
+              "type": "text",
+              "name": "title",
+              "label": "Title",
+              "description": "Falls back to the page title. Aim for 50 to 60 characters."
+            },
+            {
+              "type": "textarea",
+              "name": "description",
+              "label": "Description",
+              "maxLength": 200,
+              "description": "Shown in search results. Aim for 140 to 160 characters."
+            },
+            {
+              "type": "upload",
+              "name": "image",
+              "label": "Image",
+              "relationTo": "media",
+              "description": "Share card image, 1200x630. Falls back to the main image."
+            }
+          ]
+        },
+        {
+          "type": "date",
+          "name": "updatedAt"
+        },
+        {
+          "type": "date",
+          "name": "createdAt"
+        },
+        {
+          "type": "select",
+          "name": "_status",
+          "defaultValue": "draft",
+          "options": [
+            {
+              "label": "draft",
+              "value": "draft"
+            },
+            {
+              "label": "published",
+              "value": "published"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "case-studies",
+      "label": "Case studies",
+      "useAsTitle": "client",
+      "upload": false,
+      "imageSizes": [],
+      "auth": false,
+      "drafts": true,
+      "fields": [
+        {
+          "type": "text",
+          "name": "client",
+          "label": "Client",
+          "required": true,
+          "description": "The business name, exactly as they want it written."
+        },
+        {
+          "type": "text",
+          "name": "title",
+          "label": "Title",
+          "required": true,
+          "description": "The outcome in one line. Not the client name again."
+        },
+        {
+          "type": "textarea",
+          "name": "summary",
+          "label": "Summary",
+          "required": true,
+          "maxLength": 240
+        },
+        {
+          "type": "select",
+          "name": "sector",
+          "label": "Sector",
+          "required": true,
+          "defaultValue": "retail",
+          "options": [
+            {
+              "label": "Retail",
+              "value": "retail"
+            },
+            {
+              "label": "Professional services",
+              "value": "professional"
+            },
+            {
+              "label": "Logistics & operations",
+              "value": "logistics"
+            },
+            {
+              "label": "Ecommerce",
+              "value": "ecommerce"
+            },
+            {
+              "label": "Hospitality",
+              "value": "hospitality"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "name": "location",
+          "label": "Location",
+          "required": true,
+          "description": "Town or city, province."
+        },
+        {
+          "type": "select",
+          "name": "services",
+          "label": "Services",
+          "required": true,
+          "hasMany": true,
+          "options": [
+            {
+              "label": "Fibre connectivity",
+              "value": "fibre"
+            },
+            {
+              "label": "Wireless connectivity",
+              "value": "wireless"
+            },
+            {
+              "label": "LTE failover",
+              "value": "failover"
+            },
+            {
+              "label": "VoIP lines",
+              "value": "voip"
+            },
+            {
+              "label": "Managed network",
+              "value": "managed"
+            }
+          ]
+        },
+        {
+          "type": "upload",
+          "name": "heroImage",
+          "label": "Hero Image",
+          "required": true,
+          "relationTo": "media"
+        },
+        {
+          "type": "richText",
+          "name": "challenge",
+          "label": "What was going wrong",
+          "required": true
+        },
+        {
+          "type": "richText",
+          "name": "approach",
+          "label": "What we did",
+          "required": true
+        },
+        {
+          "type": "richText",
+          "name": "outcome",
+          "label": "Where it landed",
+          "required": true
+        },
+        {
+          "type": "array",
+          "name": "results",
+          "label": "Result figures",
+          "description": "Only publish figures the client has signed off on. Leave empty rather than estimating.",
+          "fields": [
+            {
+              "type": "text",
+              "name": "value",
+              "label": "Value",
+              "required": true,
+              "description": "e.g. \"4 hours\""
+            },
+            {
+              "type": "text",
+              "name": "label",
+              "label": "Label",
+              "required": true,
+              "description": "e.g. \"From call to fix\""
+            },
+            {
+              "type": "text",
+              "name": "id",
+              "label": "ID"
+            }
+          ]
+        },
+        {
+          "type": "group",
+          "name": "quote",
+          "label": "Client quote",
+          "fields": [
+            {
+              "type": "textarea",
+              "name": "text",
+              "label": "Text",
+              "maxLength": 260,
+              "description": "Keep it to three lines or fewer. Trim, do not paraphrase."
+            },
+            {
+              "type": "text",
+              "name": "name",
+              "label": "Name"
+            },
+            {
+              "type": "text",
+              "name": "role",
+              "label": "Role"
+            }
+          ]
+        },
+        {
+          "type": "date",
+          "name": "publishedAt",
+          "label": "Published At",
+          "required": true
+        },
+        {
+          "type": "checkbox",
+          "name": "featured",
+          "label": "Featured",
+          "description": "Featured case studies appear on the homepage.",
+          "defaultValue": false
+        },
+        {
+          "type": "text",
+          "name": "slug",
+          "label": "Slug",
+          "required": true,
+          "description": "Used in the URL. Changing this breaks existing links and search rankings."
+        },
+        {
+          "type": "group",
+          "name": "seo",
+          "label": "Search & social",
+          "fields": [
+            {
+              "type": "text",
+              "name": "title",
+              "label": "Title",
+              "description": "Falls back to the page title. Aim for 50 to 60 characters."
+            },
+            {
+              "type": "textarea",
+              "name": "description",
+              "label": "Description",
+              "maxLength": 200,
+              "description": "Shown in search results. Aim for 140 to 160 characters."
+            },
+            {
+              "type": "upload",
+              "name": "image",
+              "label": "Image",
+              "relationTo": "media",
+              "description": "Share card image, 1200x630. Falls back to the main image."
+            }
+          ]
+        },
+        {
+          "type": "date",
+          "name": "updatedAt"
+        },
+        {
+          "type": "date",
+          "name": "createdAt"
+        },
+        {
+          "type": "select",
+          "name": "_status",
+          "defaultValue": "draft",
+          "options": [
+            {
+              "label": "draft",
+              "value": "draft"
+            },
+            {
+              "label": "published",
+              "value": "published"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "plans",
+      "label": "Plans",
+      "useAsTitle": "name",
+      "upload": false,
+      "imageSizes": [],
+      "auth": false,
+      "drafts": false,
+      "fields": [
+        {
+          "type": "text",
+          "name": "name",
+          "label": "Name",
+          "required": true
+        },
+        {
+          "type": "text",
+          "name": "audience",
+          "label": "Audience",
+          "required": true,
+          "description": "Who this is sized for. e.g. \"Two to five people, one location.\""
+        },
+        {
+          "type": "text",
+          "name": "downstream",
+          "label": "Connectivity",
+          "required": true,
+          "description": "e.g. \"Up to 50 Mbps\""
+        },
+        {
+          "type": "text",
+          "name": "voipLines",
+          "label": "VoIP lines",
+          "required": true
+        },
+        {
+          "type": "text",
+          "name": "support",
+          "label": "Support",
+          "required": true,
+          "description": "e.g. \"Business hours\""
+        },
+        {
+          "type": "text",
+          "name": "price",
+          "label": "Price",
+          "description": "Leave blank to show \"Priced on your setup\". Never publish a price that has not been confirmed."
+        },
+        {
+          "type": "text",
+          "name": "priceNote",
+          "label": "Price Note",
+          "description": "e.g. \"per month, excl. VAT\""
+        },
+        {
+          "type": "array",
+          "name": "includes",
+          "label": "What is included",
+          "fields": [
+            {
+              "type": "text",
+              "name": "item",
+              "label": "Item",
+              "required": true
+            },
+            {
+              "type": "text",
+              "name": "id",
+              "label": "ID"
+            }
+          ]
+        },
+        {
+          "type": "checkbox",
+          "name": "recommended",
+          "label": "Recommended",
+          "description": "Only one plan should carry this.",
+          "defaultValue": false
+        },
+        {
+          "type": "number",
+          "name": "order",
+          "label": "Order",
+          "required": true,
+          "description": "Low numbers sort first.",
+          "defaultValue": 0
+        },
+        {
+          "type": "checkbox",
+          "name": "verified",
+          "label": "Verified",
+          "description": "Tick only once Hypernet has signed off on these figures. Unverified plans stay out of the public plan table.",
+          "defaultValue": false
+        },
+        {
+          "type": "date",
+          "name": "updatedAt"
+        },
+        {
+          "type": "date",
+          "name": "createdAt"
+        }
+      ]
+    },
+    {
+      "slug": "testimonials",
+      "label": "Testimonials",
+      "useAsTitle": "name",
+      "upload": false,
+      "imageSizes": [],
+      "auth": false,
+      "drafts": false,
+      "fields": [
+        {
+          "type": "textarea",
+          "name": "quote",
+          "label": "Quote",
+          "required": true,
+          "maxLength": 260,
+          "description": "Three lines maximum on the page. Trim the original rather than running long."
+        },
+        {
+          "type": "text",
+          "name": "name",
+          "label": "Name",
+          "required": true
+        },
+        {
+          "type": "text",
+          "name": "role",
+          "label": "Role",
+          "required": true
+        },
+        {
+          "type": "text",
+          "name": "business",
+          "label": "Business",
+          "required": true
+        },
+        {
+          "type": "text",
+          "name": "location",
+          "label": "Location",
+          "required": true
+        },
+        {
+          "type": "upload",
+          "name": "portrait",
+          "label": "Portrait",
+          "relationTo": "media"
+        },
+        {
+          "type": "number",
+          "name": "order",
+          "label": "Order",
+          "required": true,
+          "defaultValue": 0
+        },
+        {
+          "type": "date",
+          "name": "updatedAt"
+        },
+        {
+          "type": "date",
+          "name": "createdAt"
+        }
+      ]
+    },
+    {
+      "slug": "media",
+      "label": "Media",
+      "useAsTitle": "filename",
+      "upload": true,
+      "imageSizes": [
+        "thumbnail",
+        "card",
+        "feature",
+        "wide",
+        "og"
+      ],
+      "auth": false,
+      "drafts": false,
+      "fields": [
+        {
+          "type": "text",
+          "name": "alt",
+          "label": "Alt",
+          "required": true,
+          "description": "Describe what is happening in the image for screen readers. Do not start with \"image of\"."
+        },
+        {
+          "type": "text",
+          "name": "caption",
+          "label": "Caption",
+          "description": "Optional. Only shown where a layout calls for a visible caption."
+        },
+        {
+          "type": "date",
+          "name": "updatedAt"
+        },
+        {
+          "type": "date",
+          "name": "createdAt"
+        },
+        {
+          "type": "text",
+          "name": "url",
+          "label": "URL"
+        },
+        {
+          "type": "text",
+          "name": "thumbnailURL",
+          "label": "Thumbnail URL"
+        },
+        {
+          "type": "text",
+          "name": "filename"
+        },
+        {
+          "type": "text",
+          "name": "mimeType",
+          "label": "MIME Type"
+        },
+        {
+          "type": "number",
+          "name": "filesize"
+        },
+        {
+          "type": "number",
+          "name": "width"
+        },
+        {
+          "type": "number",
+          "name": "height"
+        },
+        {
+          "type": "number",
+          "name": "focalX"
+        },
+        {
+          "type": "number",
+          "name": "focalY"
+        },
+        {
+          "type": "group",
+          "name": "sizes",
+          "fields": [
+            {
+              "type": "group",
+              "name": "thumbnail",
+              "label": "thumbnail",
+              "fields": [
+                {
+                  "type": "text",
+                  "name": "url",
+                  "label": "URL"
+                },
+                {
+                  "type": "number",
+                  "name": "width"
+                },
+                {
+                  "type": "number",
+                  "name": "height"
+                },
+                {
+                  "type": "text",
+                  "name": "mimeType",
+                  "label": "MIME Type"
+                },
+                {
+                  "type": "number",
+                  "name": "filesize"
+                },
+                {
+                  "type": "text",
+                  "name": "filename"
+                }
+              ]
+            },
+            {
+              "type": "group",
+              "name": "card",
+              "label": "card",
+              "fields": [
+                {
+                  "type": "text",
+                  "name": "url",
+                  "label": "URL"
+                },
+                {
+                  "type": "number",
+                  "name": "width"
+                },
+                {
+                  "type": "number",
+                  "name": "height"
+                },
+                {
+                  "type": "text",
+                  "name": "mimeType",
+                  "label": "MIME Type"
+                },
+                {
+                  "type": "number",
+                  "name": "filesize"
+                },
+                {
+                  "type": "text",
+                  "name": "filename"
+                }
+              ]
+            },
+            {
+              "type": "group",
+              "name": "feature",
+              "label": "feature",
+              "fields": [
+                {
+                  "type": "text",
+                  "name": "url",
+                  "label": "URL"
+                },
+                {
+                  "type": "number",
+                  "name": "width"
+                },
+                {
+                  "type": "number",
+                  "name": "height"
+                },
+                {
+                  "type": "text",
+                  "name": "mimeType",
+                  "label": "MIME Type"
+                },
+                {
+                  "type": "number",
+                  "name": "filesize"
+                },
+                {
+                  "type": "text",
+                  "name": "filename"
+                }
+              ]
+            },
+            {
+              "type": "group",
+              "name": "wide",
+              "label": "wide",
+              "fields": [
+                {
+                  "type": "text",
+                  "name": "url",
+                  "label": "URL"
+                },
+                {
+                  "type": "number",
+                  "name": "width"
+                },
+                {
+                  "type": "number",
+                  "name": "height"
+                },
+                {
+                  "type": "text",
+                  "name": "mimeType",
+                  "label": "MIME Type"
+                },
+                {
+                  "type": "number",
+                  "name": "filesize"
+                },
+                {
+                  "type": "text",
+                  "name": "filename"
+                }
+              ]
+            },
+            {
+              "type": "group",
+              "name": "og",
+              "label": "og",
+              "fields": [
+                {
+                  "type": "text",
+                  "name": "url",
+                  "label": "URL"
+                },
+                {
+                  "type": "number",
+                  "name": "width"
+                },
+                {
+                  "type": "number",
+                  "name": "height"
+                },
+                {
+                  "type": "text",
+                  "name": "mimeType",
+                  "label": "MIME Type"
+                },
+                {
+                  "type": "number",
+                  "name": "filesize"
+                },
+                {
+                  "type": "text",
+                  "name": "filename"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "users",
+      "label": "Users",
+      "useAsTitle": "name",
+      "upload": false,
+      "imageSizes": [],
+      "auth": true,
+      "drafts": false,
+      "fields": [
+        {
+          "type": "text",
+          "name": "name",
+          "label": "Name",
+          "required": true
+        },
+        {
+          "type": "select",
+          "name": "role",
+          "label": "Role",
+          "required": true,
+          "defaultValue": "editor",
+          "options": [
+            {
+              "label": "Admin",
+              "value": "admin"
+            },
+            {
+              "label": "Editor",
+              "value": "editor"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "name": "jobTitle",
+          "label": "Job Title",
+          "description": "Shown on articles this person authors."
+        },
+        {
+          "type": "upload",
+          "name": "avatar",
+          "label": "Avatar",
+          "relationTo": "media"
+        },
+        {
+          "type": "date",
+          "name": "updatedAt"
+        },
+        {
+          "type": "date",
+          "name": "createdAt"
+        },
+        {
+          "type": "email",
+          "name": "email",
+          "label": "Email",
+          "required": true
+        },
+        {
+          "type": "text",
+          "name": "resetPasswordToken"
+        },
+        {
+          "type": "date",
+          "name": "resetPasswordExpiration"
+        },
+        {
+          "type": "text",
+          "name": "salt"
+        },
+        {
+          "type": "text",
+          "name": "hash"
+        },
+        {
+          "type": "date",
+          "name": "resetPasswordRequestedAt"
+        },
+        {
+          "type": "number",
+          "name": "loginAttempts",
+          "defaultValue": 0
+        },
+        {
+          "type": "date",
+          "name": "lockUntil"
+        },
+        {
+          "type": "array",
+          "name": "sessions",
+          "fields": [
+            {
+              "type": "text",
+              "name": "id",
+              "required": true
+            },
+            {
+              "type": "date",
+              "name": "createdAt"
+            },
+            {
+              "type": "date",
+              "name": "expiresAt",
+              "required": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "leads",
+      "label": "Enquiries",
+      "useAsTitle": "name",
+      "upload": false,
+      "imageSizes": [],
+      "auth": false,
+      "drafts": false,
+      "fields": [
+        {
+          "type": "text",
+          "name": "name",
+          "label": "Name",
+          "required": true
+        },
+        {
+          "type": "text",
+          "name": "business",
+          "label": "Business"
+        },
+        {
+          "type": "email",
+          "name": "email",
+          "label": "Email",
+          "required": true
+        },
+        {
+          "type": "text",
+          "name": "phone",
+          "label": "Phone",
+          "required": true
+        },
+        {
+          "type": "select",
+          "name": "interest",
+          "label": "Interest",
+          "required": true,
+          "defaultValue": "both",
+          "options": [
+            {
+              "label": "Business internet",
+              "value": "connectivity"
+            },
+            {
+              "label": "VoIP",
+              "value": "voip"
+            },
+            {
+              "label": "Both",
+              "value": "both"
+            },
+            {
+              "label": "CloudPath SD-WAN",
+              "value": "cloudpath"
+            },
+            {
+              "label": "Unified Communications",
+              "value": "unified-communications"
+            },
+            {
+              "label": "Contact centre",
+              "value": "contact-centre"
+            },
+            {
+              "label": "Secure Business",
+              "value": "secure-business"
+            },
+            {
+              "label": "HyperGuard",
+              "value": "hyperguard"
+            },
+            {
+              "label": "Integration Suite",
+              "value": "integration-suite"
+            },
+            {
+              "label": "Something else",
+              "value": "other"
+            }
+          ]
+        },
+        {
+          "type": "textarea",
+          "name": "message",
+          "label": "Message"
+        },
+        {
+          "type": "text",
+          "name": "source",
+          "label": "Source",
+          "description": "Which page the enquiry came from."
+        },
+        {
+          "type": "select",
+          "name": "status",
+          "label": "Status",
+          "required": true,
+          "defaultValue": "new",
+          "options": [
+            {
+              "label": "New",
+              "value": "new"
+            },
+            {
+              "label": "Called back",
+              "value": "contacted"
+            },
+            {
+              "label": "Quoted",
+              "value": "quoted"
+            },
+            {
+              "label": "Closed",
+              "value": "closed"
+            }
+          ]
+        },
+        {
+          "type": "date",
+          "name": "updatedAt"
+        },
+        {
+          "type": "date",
+          "name": "createdAt"
+        }
+      ]
+    },
+    {
+      "slug": "analytics-events",
+      "label": "Analytics events",
+      "useAsTitle": "path",
+      "upload": false,
+      "imageSizes": [],
+      "auth": false,
+      "drafts": false,
+      "fields": [
+        {
+          "type": "row",
+          "fields": [
+            {
+              "type": "select",
+              "name": "type",
+              "label": "Type",
+              "required": true,
+              "options": [
+                {
+                  "label": "Page view",
+                  "value": "page_view"
+                },
+                {
+                  "label": "Page exit",
+                  "value": "page_exit"
+                },
+                {
+                  "label": "Form submit",
+                  "value": "form_submit"
+                },
+                {
+                  "label": "WhatsApp inquiry",
+                  "value": "whatsapp_click"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "name": "path",
+              "label": "Path",
+              "required": true,
+              "maxLength": 300
+            }
+          ]
+        },
+        {
+          "type": "row",
+          "fields": [
+            {
+              "type": "text",
+              "name": "sessionId",
+              "label": "Session Id",
+              "maxLength": 64,
+              "description": "Random sessionStorage ID for a single tab visit. Never a cookie."
+            },
+            {
+              "type": "number",
+              "name": "duration",
+              "label": "Duration",
+              "description": "Visible seconds before exit, capped at 30 minutes."
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "name": "referrer",
+          "label": "Referrer",
+          "maxLength": 300,
+          "description": "Origin only. Query strings and referring paths are not collected."
+        },
+        {
+          "type": "text",
+          "name": "whatsappPlacement",
+          "label": "WhatsApp link placement",
+          "maxLength": 80
+        },
+        {
+          "type": "text",
+          "name": "visitorHash",
+          "label": "Visitor Hash",
+          "description": "Daily SHA-256 hash of IP, browser and secret. Raw IP is never retained."
+        },
+        {
+          "type": "date",
+          "name": "updatedAt"
+        },
+        {
+          "type": "date",
+          "name": "createdAt"
+        }
+      ]
+    },
+    {
+      "slug": "payload-kv",
+      "label": "Payload Kvs",
+      "useAsTitle": "id",
+      "upload": false,
+      "imageSizes": [],
+      "auth": false,
+      "drafts": false,
+      "fields": [
+        {
+          "type": "text",
+          "name": "key",
+          "label": "Key",
+          "required": true
+        },
+        {
+          "type": "json",
+          "name": "data",
+          "label": "Data",
+          "required": true
+        }
+      ]
+    },
+    {
+      "slug": "payload-locked-documents",
+      "label": "Payload Locked Documents",
+      "useAsTitle": "id",
+      "upload": false,
+      "imageSizes": [],
+      "auth": false,
+      "drafts": false,
+      "fields": [
+        {
+          "type": "relationship",
+          "name": "document",
+          "label": "Document",
+          "relationTo": [
+            "posts",
+            "case-studies",
+            "plans",
+            "testimonials",
+            "media",
+            "users",
+            "leads",
+            "analytics-events"
+          ]
+        },
+        {
+          "type": "text",
+          "name": "globalSlug",
+          "label": "Global Slug"
+        },
+        {
+          "type": "relationship",
+          "name": "user",
+          "label": "User",
+          "required": true,
+          "relationTo": [
+            "users"
+          ]
+        },
+        {
+          "type": "date",
+          "name": "updatedAt"
+        },
+        {
+          "type": "date",
+          "name": "createdAt"
+        }
+      ]
+    },
+    {
+      "slug": "payload-preferences",
+      "label": "Payload Preferences",
+      "useAsTitle": "id",
+      "upload": false,
+      "imageSizes": [],
+      "auth": false,
+      "drafts": false,
+      "fields": [
+        {
+          "type": "relationship",
+          "name": "user",
+          "label": "User",
+          "required": true,
+          "relationTo": [
+            "users"
+          ]
+        },
+        {
+          "type": "text",
+          "name": "key",
+          "label": "Key"
+        },
+        {
+          "type": "json",
+          "name": "value",
+          "label": "Value"
+        },
+        {
+          "type": "date",
+          "name": "updatedAt"
+        },
+        {
+          "type": "date",
+          "name": "createdAt"
+        }
+      ]
+    },
+    {
+      "slug": "payload-migrations",
+      "label": "Payload Migrations",
+      "useAsTitle": "id",
+      "upload": false,
+      "imageSizes": [],
+      "auth": false,
+      "drafts": false,
+      "fields": [
+        {
+          "type": "text",
+          "name": "name",
+          "label": "Name"
+        },
+        {
+          "type": "number",
+          "name": "batch",
+          "label": "Batch"
+        },
+        {
+          "type": "date",
+          "name": "updatedAt"
+        },
+        {
+          "type": "date",
+          "name": "createdAt"
+        }
+      ]
+    }
+  ],
+  "globals": [
+    {
+      "slug": "home-page",
+      "label": "Homepage",
+      "drafts": false,
+      "fields": [
+        {
+          "type": "tabs",
+          "tabs": [
+            {
+              "label": "Hero",
+              "fields": [
+                {
+                  "type": "text",
+                  "name": "badge",
+                  "label": "Badge",
+                  "required": true,
+                  "description": "Short uppercase label above the headline."
+                },
+                {
+                  "type": "text",
+                  "name": "headlineLead",
+                  "label": "Headline Lead",
+                  "required": true,
+                  "description": "First line of the headline, in Ink."
+                },
+                {
+                  "type": "text",
+                  "name": "headlineAccent",
+                  "label": "Headline Accent",
+                  "required": true,
+                  "description": "Second line, set in Hypernet Blue."
+                },
+                {
+                  "type": "textarea",
+                  "name": "subtext",
+                  "label": "Subtext",
+                  "required": true,
+                  "maxLength": 160,
+                  "description": "Twenty words maximum. It has to fit the first screen on a laptop."
+                },
+                {
+                  "type": "upload",
+                  "name": "heroImage",
+                  "label": "Hero Image",
+                  "required": true,
+                  "relationTo": "media",
+                  "description": "Portrait crop. The main parallax layer."
+                },
+                {
+                  "type": "upload",
+                  "name": "heroDetailA",
+                  "label": "Hero Detail A",
+                  "relationTo": "media",
+                  "description": "Square detail shot. Floats over the top left of the main image."
+                },
+                {
+                  "type": "upload",
+                  "name": "heroDetailB",
+                  "label": "Hero Detail B",
+                  "relationTo": "media",
+                  "description": "Square detail shot. Floats over the bottom right."
+                },
+                {
+                  "type": "group",
+                  "name": "heroCallout",
+                  "label": "Floating callout card",
+                  "fields": [
+                    {
+                      "type": "text",
+                      "name": "value",
+                      "label": "Value",
+                      "description": "e.g. \"Third ring\""
+                    },
+                    {
+                      "type": "text",
+                      "name": "label",
+                      "label": "Label",
+                      "description": "e.g. \"Average pickup on the support line\""
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "label": "Sections",
+              "fields": [
+                {
+                  "type": "text",
+                  "name": "sectorsHeading",
+                  "label": "Sectors Heading",
+                  "required": true
+                },
+                {
+                  "type": "array",
+                  "name": "sectors",
+                  "label": "Sectors",
+                  "fields": [
+                    {
+                      "type": "text",
+                      "name": "label",
+                      "label": "Label",
+                      "required": true
+                    },
+                    {
+                      "type": "text",
+                      "name": "detail",
+                      "label": "Detail",
+                      "required": true
+                    },
+                    {
+                      "type": "text",
+                      "name": "id",
+                      "label": "ID"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "name": "servicesHeading",
+                  "label": "Services Heading",
+                  "required": true
+                },
+                {
+                  "type": "textarea",
+                  "name": "servicesIntro",
+                  "label": "Services Intro",
+                  "required": true,
+                  "maxLength": 200
+                },
+                {
+                  "type": "array",
+                  "name": "services",
+                  "label": "Services",
+                  "description": "The two pillars: connectivity and VoIP.",
+                  "fields": [
+                    {
+                      "type": "text",
+                      "name": "title",
+                      "label": "Title",
+                      "required": true
+                    },
+                    {
+                      "type": "textarea",
+                      "name": "body",
+                      "label": "Body",
+                      "required": true,
+                      "maxLength": 260
+                    },
+                    {
+                      "type": "array",
+                      "name": "points",
+                      "label": "Points",
+                      "fields": [
+                        {
+                          "type": "text",
+                          "name": "point",
+                          "label": "Point",
+                          "required": true
+                        },
+                        {
+                          "type": "text",
+                          "name": "id",
+                          "label": "ID"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "name": "href",
+                      "label": "Href",
+                      "required": true
+                    },
+                    {
+                      "type": "text",
+                      "name": "linkLabel",
+                      "label": "Link Label",
+                      "required": true
+                    },
+                    {
+                      "type": "upload",
+                      "name": "image",
+                      "label": "Image",
+                      "required": true,
+                      "relationTo": "media"
+                    },
+                    {
+                      "type": "text",
+                      "name": "id",
+                      "label": "ID"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "name": "processHeading",
+                  "label": "Process Heading",
+                  "required": true
+                },
+                {
+                  "type": "textarea",
+                  "name": "processIntro",
+                  "label": "Process Intro",
+                  "required": true,
+                  "maxLength": 200
+                },
+                {
+                  "type": "array",
+                  "name": "process",
+                  "label": "Process",
+                  "description": "The steps of the support process, in order.",
+                  "fields": [
+                    {
+                      "type": "text",
+                      "name": "title",
+                      "label": "Title",
+                      "required": true
+                    },
+                    {
+                      "type": "text",
+                      "name": "body",
+                      "label": "Body",
+                      "required": true
+                    },
+                    {
+                      "type": "text",
+                      "name": "id",
+                      "label": "ID"
+                    }
+                  ]
+                },
+                {
+                  "type": "text",
+                  "name": "proofHeading",
+                  "label": "Proof Heading",
+                  "required": true
+                },
+                {
+                  "type": "array",
+                  "name": "proofPoints",
+                  "label": "Proof Points",
+                  "fields": [
+                    {
+                      "type": "text",
+                      "name": "title",
+                      "label": "Title",
+                      "required": true
+                    },
+                    {
+                      "type": "textarea",
+                      "name": "body",
+                      "label": "Body",
+                      "required": true,
+                      "maxLength": 220
+                    },
+                    {
+                      "type": "text",
+                      "name": "id",
+                      "label": "ID"
+                    }
+                  ]
+                },
+                {
+                  "type": "upload",
+                  "name": "proofImageA",
+                  "label": "Proof Image A",
+                  "relationTo": "media",
+                  "description": "Tall cell in the proof grid."
+                },
+                {
+                  "type": "upload",
+                  "name": "proofImageB",
+                  "label": "Proof Image B",
+                  "relationTo": "media",
+                  "description": "Wide cell in the proof grid."
+                },
+                {
+                  "type": "text",
+                  "name": "ctaHeading",
+                  "label": "Cta Heading",
+                  "required": true
+                },
+                {
+                  "type": "textarea",
+                  "name": "ctaBody",
+                  "label": "Cta Body",
+                  "required": true,
+                  "maxLength": 200
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "date",
+          "name": "updatedAt"
+        },
+        {
+          "type": "date",
+          "name": "createdAt"
+        }
+      ]
+    },
+    {
+      "slug": "site-settings",
+      "label": "Site settings",
+      "drafts": false,
+      "fields": [
+        {
+          "type": "tabs",
+          "tabs": [
+            {
+              "label": "Contact",
+              "fields": [
+                {
+                  "type": "text",
+                  "name": "phone",
+                  "label": "Phone",
+                  "required": true
+                },
+                {
+                  "type": "text",
+                  "name": "phoneHref",
+                  "label": "Phone Href",
+                  "required": true,
+                  "description": "e.g. +27115551234"
+                },
+                {
+                  "type": "email",
+                  "name": "email",
+                  "label": "Email",
+                  "required": true
+                },
+                {
+                  "type": "text",
+                  "name": "whatsapp",
+                  "label": "Whatsapp",
+                  "description": "Full https:// link. Optional."
+                },
+                {
+                  "type": "text",
+                  "name": "supportHours",
+                  "label": "Support Hours",
+                  "required": true,
+                  "description": "e.g. \"Mon to Fri, 07:00 to 19:00. After-hours on Priority plans.\""
+                },
+                {
+                  "type": "array",
+                  "name": "addressLines",
+                  "label": "Address Lines",
+                  "fields": [
+                    {
+                      "type": "text",
+                      "name": "line",
+                      "label": "Line",
+                      "required": true
+                    },
+                    {
+                      "type": "text",
+                      "name": "id",
+                      "label": "ID"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "label": "Proof figures",
+              "fields": [
+                {
+                  "type": "textarea",
+                  "name": "metricsStatement",
+                  "label": "Metrics Statement",
+                  "required": true,
+                  "maxLength": 180,
+                  "description": "The claim the band leads with. This is a statement of how Hypernet works, not a measurement, so it does not need sign-off."
+                },
+                {
+                  "type": "textarea",
+                  "name": "metricsSupport",
+                  "label": "Metrics Support",
+                  "required": true,
+                  "maxLength": 240,
+                  "description": "One short supporting paragraph."
+                },
+                {
+                  "type": "array",
+                  "name": "metrics",
+                  "label": "Metrics",
+                  "fields": [
+                    {
+                      "type": "text",
+                      "name": "value",
+                      "label": "Value",
+                      "required": true,
+                      "description": "e.g. \"99.9%\""
+                    },
+                    {
+                      "type": "text",
+                      "name": "label",
+                      "label": "Label",
+                      "required": true,
+                      "description": "Uppercase caption. e.g. \"NETWORK UPTIME\""
+                    },
+                    {
+                      "type": "text",
+                      "name": "detail",
+                      "label": "Detail",
+                      "description": "One short clarifying line."
+                    },
+                    {
+                      "type": "checkbox",
+                      "name": "verified",
+                      "label": "Verified",
+                      "description": "Unverified figures are hidden from the live site. This is deliberate.",
+                      "defaultValue": false
+                    },
+                    {
+                      "type": "text",
+                      "name": "id",
+                      "label": "ID"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "label": "Trust",
+              "fields": [
+                {
+                  "type": "text",
+                  "name": "trustHeading",
+                  "label": "Trust Heading",
+                  "required": true
+                },
+                {
+                  "type": "textarea",
+                  "name": "trustIntro",
+                  "label": "Trust Intro",
+                  "required": true,
+                  "maxLength": 200
+                },
+                {
+                  "type": "array",
+                  "name": "accreditations",
+                  "label": "Accreditations",
+                  "fields": [
+                    {
+                      "type": "text",
+                      "name": "name",
+                      "label": "Name",
+                      "required": true,
+                      "description": "e.g. \"ICASA registration\""
+                    },
+                    {
+                      "type": "text",
+                      "name": "detail",
+                      "label": "Detail",
+                      "description": "e.g. registration or membership number, once issued."
+                    },
+                    {
+                      "type": "checkbox",
+                      "name": "verified",
+                      "label": "Verified",
+                      "description": "Ticked entries show a confirmed badge. Unticked entries show \"In progress\" instead of being hidden.",
+                      "defaultValue": false
+                    },
+                    {
+                      "type": "text",
+                      "name": "id",
+                      "label": "ID"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "label": "Footer",
+              "fields": [
+                {
+                  "type": "textarea",
+                  "name": "footerNote",
+                  "label": "Footer Note",
+                  "maxLength": 240,
+                  "description": "One short paragraph under the wordmark."
+                },
+                {
+                  "type": "array",
+                  "name": "legalLinks",
+                  "label": "Legal Links",
+                  "fields": [
+                    {
+                      "type": "text",
+                      "name": "label",
+                      "label": "Label",
+                      "required": true
+                    },
+                    {
+                      "type": "text",
+                      "name": "href",
+                      "label": "Href",
+                      "required": true
+                    },
+                    {
+                      "type": "text",
+                      "name": "id",
+                      "label": "ID"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "date",
+          "name": "updatedAt"
+        },
+        {
+          "type": "date",
+          "name": "createdAt"
+        }
+      ]
+    }
+  ]
+}

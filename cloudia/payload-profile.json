@@ -1,0 +1,32 @@
+{
+  "site": {
+    "slug": "hypernet",
+    "name": "Hypernet",
+    "domain": "hypernet.co.za, www.hypernet.co.za"
+  },
+  "source": "https://hypernet.co.za",
+  "schema": "./payload-schema.json",
+  "media": "media",
+  "analytics": "analytics-events",
+  "skip": ["users", "payload-kv", "payload-locked-documents", "payload-preferences", "payload-migrations"],
+  "forms": {
+    "leads": {
+      "accept": ["name", "business", "email", "phone", "interest", "message", "source"],
+      "honeypot": "company_website",
+      "rateLimit": { "max": 5, "windowMinutes": 10 },
+      "subjectField": "name"
+    }
+  },
+  "verify": [
+    "/api/globals/site-settings?depth=1",
+    "/api/globals/home-page?depth=2",
+    "/api/media?limit=100&depth=0",
+    "/api/posts?limit=12&depth=2&sort=-publishedAt",
+    "/api/posts?limit=100&depth=0&sort=id",
+    "/api/case-studies?limit=12&depth=2&sort=-publishedAt",
+    "/api/case-studies?limit=12&depth=2&sort=-publishedAt&where[featured][equals]=true",
+    "/api/case-studies?limit=100&depth=0&sort=id",
+    "/api/plans?limit=10&sort=order&where[verified][equals]=true",
+    "/api/testimonials?limit=6&depth=1&sort=order"
+  ]
+}

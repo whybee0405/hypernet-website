@@ -20,8 +20,9 @@ RUN apt-get update \
 FROM base AS deps
 
 COPY package.json package-lock.json ./
-# Dev dependencies are needed to build, and the builder stage doubles as the
-# seed runner, so install the full tree here.
+# The CMS client is vendored as a tarball so the build needs no registry login.
+COPY vendor ./vendor
+# Dev dependencies (TypeScript, Tailwind) are needed to build.
 RUN npm ci --include=dev
 
 # ---------------------------------------------------------------------------
@@ -36,32 +37,17 @@ ARG NEXT_PUBLIC_SERVER_URL=http://localhost:3060
 ENV NEXT_PUBLIC_SERVER_URL=${NEXT_PUBLIC_SERVER_URL}
 ENV NODE_ENV=production
 
-# Prerendering reads content out of Payload, so the build needs a populated
-# database. This applies the migrations and seeds a throwaway database under
-# /tmp, then deletes it: no credentials and no content state reach the shipped
-# image. The runtime database is created on a volume by the seed service in
-# compose.yaml.
-#
-# Migrations rather than schema push, because the adapter refuses to push under
-# NODE_ENV=production by design.
-#
-# public/media is emptied afterwards for a specific reason: Docker seeds an
-# empty named volume from whatever the image has at the mount point, so leaving
-# the build-time uploads here would pre-fill the media volume and the runtime
-# seed would then upload a second, "-1" suffixed copy of every file.
-RUN set -eux; \
-  export PAYLOAD_SECRET=build-only-not-used-at-runtime; \
-  export PREVIEW_SECRET=build-only-not-used-at-runtime; \
-  export DATABASE_URI=file:/tmp/build.db; \
-  export MEDIA_DIR=/app/public/media; \
-  export SEED_ADMIN_EMAIL=build@example.com; \
-  export SEED_ADMIN_PASSWORD=build-only-not-used-at-runtime; \
-  npm run migrate; \
-  npm run seed; \
-  npm run build; \
-  rm -f /tmp/build.db; \
-  rm -rf /app/public/media; \
-  mkdir -p /app/public/media
+# Prerendering reads the live content from the CMS. ops/deploy.sh starts the
+# CMS first and runs the builder container on the hypernet_net network;
+# --network=host puts this one step in that container's network so `cms`
+# resolves (the builder is created with the network.host entitlement). It fails
+# fast with a clear message rather than prerendering hollow pages when the CMS
+# cannot be reached. Nothing from the CMS is secret: the build reads published
+# content only, with no key.
+ARG CLOUDIA_URL=http://cms:8787
+RUN --network=host set -eu; \
+  CLOUDIA_URL="$CLOUDIA_URL" node -e "fetch(process.env.CLOUDIA_URL + '/api/health').then(r => { if (!r.ok) throw new Error('status ' + r.status) }).catch(e => { console.error('The build reads content from the CMS at ' + process.env.CLOUDIA_URL + ' and cannot reach it (' + e.message + '). Start it first: ops/deploy.sh does.'); process.exit(1) })"; \
+  CLOUDIA_URL="$CLOUDIA_URL" npm run build
 
 # ---------------------------------------------------------------------------
 FROM base AS runner
@@ -69,18 +55,16 @@ FROM base AS runner
 ENV NODE_ENV=production \
     PORT=3000 \
     HOSTNAME=0.0.0.0 \
-    MEDIA_DIR=/app/public/media
+    OPTIMIZED_MEDIA_DIR=/app/.optimized-media
 
 # Next's standalone output, which carries only the traced dependencies.
 COPY --from=builder --chown=node:node /app/.next/standalone ./
 COPY --from=builder --chown=node:node /app/.next/static ./.next/static
 COPY --from=builder --chown=node:node /app/public ./public
 
-# The build-time seed left placeholder uploads in public/media. Clear them so
-# the media volume starts empty and is populated once, by the seed service.
-RUN rm -rf /app/public/media \
-  && mkdir -p /app/public/media /app/data \
-  && chown -R node:node /app/public/media /app/data
+# WebP cache for /optimized-media. Owned by node here so the named volume
+# mounted over it starts out writable.
+RUN mkdir -p /app/.optimized-media && chown node:node /app/.optimized-media
 
 USER node
 EXPOSE 3000

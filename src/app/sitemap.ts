@@ -7,7 +7,7 @@ import { SITE_URL } from '@/lib/seo'
 export const revalidate = 3600
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const payload = await getClient()
+  const cms = await getClient()
   const entries: MetadataRoute.Sitemap = Object.keys(PAGE_SEO)
     .filter((path) => path !== '/thank-you' && !path.startsWith('/insights/') && !path.startsWith('/case-studies/'))
     .map((path) => ({
@@ -20,14 +20,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     let page = 1
     let hasNextPage = true
     while (hasNextPage) {
-      const result = await payload.find({
+      // The CMS serves published entries only.
+      const result = await cms.find<{ slug: string; updatedAt: string }>({
         collection,
-        where: { _status: { equals: 'published' } },
         depth: 0,
         limit: 100,
         page,
         sort: 'id',
-        draft: false,
       })
       for (const doc of result.docs) {
         entries.push({

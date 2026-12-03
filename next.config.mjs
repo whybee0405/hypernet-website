@@ -1,5 +1,3 @@
-import { withPayload } from '@payloadcms/next/withPayload'
-
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   // Emits a self-contained server bundle at .next/standalone, which is what the
@@ -25,12 +23,24 @@ const nextConfig = {
       { source: '/services/voip', destination: '/services/unified-communications', permanent: true },
     ]
   },
+  // In development the CMS paths are proxied the way nginx does in production,
+  // so URLs are the same in both. CLOUDIA_URL is http://cms:8787 in compose.
+  async rewrites() {
+    if (process.env.NODE_ENV === 'production' || !process.env.CLOUDIA_URL) return []
+    const cms = process.env.CLOUDIA_URL.replace(/\/$/, '')
+    return [
+      { source: '/admin', destination: `${cms}/admin` },
+      { source: '/admin/:path*', destination: `${cms}/admin/:path*` },
+      { source: '/api/media/:path*', destination: `${cms}/api/media/:path*` },
+      { source: '/api/analytics-events', destination: `${cms}/api/analytics-events` },
+    ]
+  },
   experimental: {
-    // Two root layouts (site and admin) means unmatched URLs need an app-wide
-    // 404 document: src/app/global-not-found.tsx.
+    // Unmatched URLs outside the (site) group need an app-wide 404 document:
+    // src/app/global-not-found.tsx.
     globalNotFound: true,
     optimizePackageImports: ['@phosphor-icons/react', 'motion'],
   },
 }
 
-export default withPayload(nextConfig, { devBundleServerPackages: false })
+export default nextConfig

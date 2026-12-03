@@ -1,27 +1,30 @@
 # VPS deployment
 
 Public origin: https://hypernet.co.za
-Admin: https://hypernet.co.za/admin
+Admin: https://hypernet.co.za/admin (CloudIA CMS)
 Repository: /var/www/html
 
-The admin email is hello@hypernet.co.za. The randomly generated initial password
-and signing secrets are in `.env` (mode 0600). Keep this file private and preserve
-the signing secrets across updates. The public origin uses HTTPS with a Let’s Encrypt certificate.
+Content is managed in CloudIA CMS, which runs beside the site in its own
+container. How it is wired, the cutover and the rollback are in
+`docs/CLOUDIA-CMS.md`; read it before changing content models, nginx or the
+deploy script. Secrets are in `.env` and `cloudia/cms.env` (mode 0600). Keep
+both private and preserve them across updates. The public origin uses HTTPS with
+a Let’s Encrypt certificate.
 
 ## Resource budget
 
 The host has a persistent 4 GiB swap file. All Docker containers, Docker and
 containerd share `docker-workload.slice`, capped at 75% of one CPU, 1300 MiB RAM
 and 3 GiB swap. MemoryHigh is 1100 MiB. The BuildKit worker has one concurrent
-build step, 1100 MiB RAM, 3500 MiB combined RAM/swap and 65% CPU. Runtime web
-limits: 768 MiB RAM, 1536 MiB combined RAM/swap and 60% CPU. Seed limits: 900 MiB
-RAM, 2500 MiB combined RAM/swap and 60% CPU. Aggregate limits apply even if
+build step, 1100 MiB RAM, 3500 MiB combined RAM/swap and 65% CPU. Runtime limits
+(`compose.override.yaml`): web 640 MiB RAM, 1280 MiB combined RAM/swap and 60% CPU;
+CMS 448 MiB RAM, 896 MiB combined and 50% CPU. Aggregate limits apply even if
 multiple containers run together. These budgets reserve capacity for the host;
 they do not guarantee responsiveness under every possible workload.
 
-Container logs rotate at 10 MiB with three files. Database and uploads persist
-in `hypernet_db-data` and `hypernet_media-data`. Never run `docker compose down -v`
-unless deliberately deleting website content.
+Container logs rotate at 10 MiB with three files. Content and uploads persist
+in `hypernet_cms-data`. Never run `docker compose down -v` unless deliberately
+deleting website content.
 
 ## Update
 
@@ -31,8 +34,8 @@ git pull --ff-only
 ./ops/deploy.sh
 ```
 
-The script builds one target at a time using the limited BuildKit worker and
-starts Compose without any additional build. Local Dockerfile and .dockerignore
+The script starts the CMS, builds the site against it with the limited BuildKit
+worker on `hypernet_net`, and starts Compose without any additional build. Local Dockerfile and .dockerignore
 changes may need reconciliation if upstream changes the same files.
 
 ```bash
@@ -44,17 +47,17 @@ systemctl status docker-workload.slice
 
 ## Back up
 
-For a consistent backup, stop web briefly and archive both volume directories
-with sudo into a private backup directory, then `docker compose start web`.
-Use `docker volume inspect hypernet_db-data hypernet_media-data` to locate them.
-Also preserve `.env`. Keep backups outside this VPS.
+The CMS writes a consistent archive of its database and uploads to
+`cms-backups/` every day and before every upgrade; take one on demand under
+Configure → Backups or with `docker compose exec cms cloudia-cms backup`.
+Copy `cms-backups/`, `.env` and `cloudia/cms.env` off this VPS: archives are
+encrypted with `BACKUP_ENCRYPTION_KEY`, so keep that key elsewhere too.
 
 An initial consistent snapshot and copy of `.env` are stored in the root-only
 `/var/backups/hypernet` directory. This is a local snapshot, not an offsite backup.
 
-The repository ships placeholder content and no outbound email adapter. Enquiries
-are saved in the CMS; email delivery and password reset emails require an email
-adapter and provider credentials.
+Enquiries are saved in the CMS (Enquiries). Email notification needs the
+`SMTP_*` settings in `cloudia/cms.env`, which are not set yet.
 
 ## Domain and HTTPS
 
@@ -66,8 +69,11 @@ HYPERNET_PUBLIC_URL in `.env` is https://hypernet.co.za. Rebuild after changing
 this value because Next.js embeds public URLs at build time.
 
 Nginx configuration: /etc/nginx/sites-available/hypernet (enabled by symlink).
-Nginx terminates TLS and proxies to the loopback-only app port 127.0.0.1:3060.
-The CMS authentication cookie is Secure, HttpOnly and SameSite=Lax.
+Nginx terminates TLS and proxies to the loopback-only app port 127.0.0.1:3060,
+and `/admin/`, `/api/media/`, `/api/health` and the analytics beacon to the CMS
+on 127.0.0.1:3061. Every other `/api/` path and `/hooks/` return 404. The proxy
+settings for the CMS are in `/etc/nginx/snippets/hypernet-cms-proxy.conf`
+(`ops/nginx/hypernet-cms-proxy.conf`).
 
 Certificate and private key: /etc/letsencrypt/live/hypernet.co.za/.
 The certificate covers both domain names. certbot.timer renews automatically;

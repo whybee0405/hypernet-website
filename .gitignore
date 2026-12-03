@@ -13,3 +13,8 @@ build
 next-env.d.ts
 .tsbuildinfo
 *.tsbuildinfo
+
+# CloudIA CMS: real settings and backups stay on the server.
+/cloudia/cms.env
+/cms-backups/
+/.optimized-media/
