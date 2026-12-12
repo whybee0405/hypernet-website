@@ -32,7 +32,9 @@ export function pageMetadata({
   publishedTime?: string | null
 }): Metadata {
   const reviewed = PAGE_SEO[path]
-  const pageTitle = `${shorten(reviewed?.title || title || 'Business Connectivity & IT Services', 48)} | Hypernet`
+  // A CMS search title may already carry the brand: it is added once, here.
+  const own = (reviewed?.title || title || '').replace(/\s*\|\s*Hypernet\s*$/i, '')
+  const pageTitle = `${shorten(own || 'Business Connectivity & IT Services', 48)} | Hypernet`
   let summary = clean(reviewed?.description || description || PAGE_SEO['/'].description)
   // New CMS content gets bounded fallbacks until reviewed copy is supplied.
   if (summary.length < 120) summary += ' Explore practical business connectivity advice and managed services from Hypernet in South Africa.'

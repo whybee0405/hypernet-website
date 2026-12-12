@@ -668,6 +668,45 @@ html[data-theme='light'] .brand-logo {
     color: var(--ink);
   }
 
+  .prose-hypernet .prose-table {
+    overflow-x: auto;
+    margin-block: 2rem;
+  }
+
+  .prose-hypernet table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9375rem;
+    line-height: 1.55;
+  }
+
+  .prose-hypernet th,
+  .prose-hypernet td {
+    border-bottom: 1px solid var(--hairline);
+    padding: 0.7rem 1rem 0.7rem 0;
+    text-align: left;
+    vertical-align: top;
+    min-width: 7rem;
+  }
+
+  .prose-hypernet th {
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .prose-hypernet figure img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 16px;
+  }
+
+  .prose-hypernet figcaption {
+    margin-top: 0.75rem;
+    font-size: 0.8125rem;
+    color: var(--slate);
+  }
+
   .prose-hypernet hr {
     border: 0;
     border-top: 1px solid var(--hairline);

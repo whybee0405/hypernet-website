@@ -1,5 +1,7 @@
 import { pageMetadata } from '@/lib/seo'
+import { articleJsonLd } from '@/lib/article-jsonld'
 import type { Metadata } from 'next'
+import { Fragment } from 'react'
 import Link from '@/components/site/SiteLink'
 import { notFound } from 'next/navigation'
 import { draftMode } from 'next/headers'
@@ -11,7 +13,7 @@ import { ReadingProgress } from '@/components/site/ReadingProgress'
 import { SplitHeading } from '@/components/site/motion'
 import { Reveal } from '@/components/site/Reveal'
 import { getPostBySlug, getPosts, getSiteSettings } from '@/lib/payload'
-import { CATEGORY_LABELS, asMedia, formatDate, mediaAlt, mediaUrl } from '@/lib/utils'
+import { CATEGORY_LABELS, TEAM_BYLINE, asMedia, formatDate, mediaAlt, mediaUrl } from '@/lib/utils'
 
 type Params = { params: Promise<{ slug: string }> }
 
@@ -54,6 +56,7 @@ export default async function ArticlePage({ params }: Params) {
   ])
 
   const author = typeof post.author === 'object' ? post.author : null
+  const faqs = post.faqs ?? []
 
   // Same category first, then topped up from the most recent.
   const seen = new Set([post.id])
@@ -70,6 +73,10 @@ export default async function ArticlePage({ params }: Params) {
   return (
     <>
       <ReadingProgress />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd(post, author?.name)).replace(/</g, '\\u003c') }}
+      />
       <article className="night">
         <header className="relative isolate overflow-hidden pt-36 lg:pt-44">
           <div className="shell">
@@ -91,12 +98,10 @@ export default async function ArticlePage({ params }: Params) {
                 <p className="t-lead mt-7">{post.excerpt}</p>
                 <div className="mt-9 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-hairline pt-6">
                   <span className="t-meta text-warm-text">{CATEGORY_LABELS[post.category] ?? post.category}</span>
-                  {author ? (
-                    <span className="t-meta text-slate">
-                      {author.name}
-                      {author.jobTitle ? `, ${author.jobTitle}` : ''}
-                    </span>
-                  ) : null}
+                  <span className="t-meta text-slate">
+                    {author?.name || TEAM_BYLINE}
+                    {author?.jobTitle ? `, ${author.jobTitle}` : ''}
+                  </span>
                   <span className="t-meta text-slate">{formatDate(post.publishedAt)}</span>
                   {post.readingMinutes ? <span className="t-meta text-slate">{post.readingMinutes} min read</span> : null}
                 </div>
@@ -121,6 +126,17 @@ export default async function ArticlePage({ params }: Params) {
         <div className="shell py-16 lg:py-24">
           <div className="mx-auto max-w-[68ch]">
             <RichText data={post.content as never} />
+            {faqs.length ? (
+              <section aria-labelledby="article-faqs" className="prose-hypernet mt-14">
+                <h2 id="article-faqs">Questions and answers</h2>
+                {faqs.map((faq) => (
+                  <Fragment key={faq.q}>
+                    <h3>{faq.q}</h3>
+                    <p>{faq.a}</p>
+                  </Fragment>
+                ))}
+              </section>
+            ) : null}
           </div>
         </div>
       </article>

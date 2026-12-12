@@ -84,6 +84,43 @@ function renderNodes(nodes: LexicalNode[] | undefined): React.ReactNode {
       case 'horizontalrule':
         return <hr key={index} />
 
+      case 'table': {
+        const [head, ...rows] = node.children ?? []
+        const hasHead = head?.children?.[0]?.headerState
+        const cells = (row: LexicalNode, Cell: 'th' | 'td') =>
+          row.children?.map((cell, i) => (
+            <Cell key={i} {...(Cell === 'th' ? { scope: 'col' } : {})}>
+              {cell.children?.map((p, n) => <Fragment key={n}>{renderNodes(p.children)}</Fragment>)}
+            </Cell>
+          ))
+        return (
+          // Scrolls on its own, so a wide table never widens the page; focusable for keyboard scrolling.
+          <div key={index} className="prose-table" tabIndex={0} role="region" aria-label="Table">
+            <table>
+              {hasHead ? <thead><tr>{cells(head, 'th')}</tr></thead> : null}
+              <tbody>
+                {(hasHead ? rows : (node.children ?? [])).map((row, i) => <tr key={i}>{cells(row, 'td')}</tr>)}
+              </tbody>
+            </table>
+          </div>
+        )
+      }
+
+      case 'image': {
+        const src = typeof node.src === 'string' ? node.src : ''
+        // Only the site's own media library: stored editor JSON is untrusted.
+        if (!/^\/api\/media\/(?!.*\.\.)[\w./-]+$/.test(src)) return null
+        const alt = typeof node.alt === 'string' ? node.alt : ''
+        const caption = typeof node.caption === 'string' ? node.caption : ''
+        return (
+          <figure key={index}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={src} alt={alt} loading="lazy" decoding="async" />
+            {caption ? <figcaption>{caption}</figcaption> : null}
+          </figure>
+        )
+      }
+
       case 'link':
       case 'autolink': {
         const fields = (node.fields ?? {}) as { url?: string; newTab?: boolean }

@@ -71,6 +71,9 @@ export const formatDateShort = (value?: string | null): string => {
   }).format(new Date(value))
 }
 
+/** The byline of an article with no named author. */
+export const TEAM_BYLINE = 'Hypernet Team'
+
 export const CATEGORY_LABELS: Record<string, string> = {
   connectivity: 'Connectivity',
   voip: 'VoIP',

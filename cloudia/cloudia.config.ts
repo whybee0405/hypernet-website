@@ -27,6 +27,7 @@ const config: CloudiaConfig = {
       slug: 'posts',
       name: 'Articles',
       titleField: 'title',
+      url: '/insights/{slug}',
       fields: [
         {
           name: 'title',
@@ -48,6 +49,26 @@ const config: CloudiaConfig = {
           name: 'content',
           type: 'richtext',
           required: true
+        },
+        {
+          name: 'faqs',
+          type: 'array',
+          label: 'Questions and answers',
+          help: 'Shown under the article and marked up for search engines.',
+          fields: [
+            {
+              name: 'q',
+              type: 'text',
+              label: 'Question',
+              required: true
+            },
+            {
+              name: 'a',
+              type: 'textarea',
+              label: 'Answer',
+              required: true
+            }
+          ]
         },
         {
           name: 'category',

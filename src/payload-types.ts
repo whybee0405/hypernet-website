@@ -163,6 +163,7 @@ export interface Post {
   };
   category: 'connectivity' | 'voip' | 'support' | 'business';
   author?: (number | null) | User;
+  faqs?: { q: string; a: string }[] | null;
   publishedAt: string;
   /**
    * Rounded reading time in minutes.
