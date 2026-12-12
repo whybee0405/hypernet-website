@@ -8,7 +8,7 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "cms:check": "docker run --rm -v \"./cloudia:/app/site-config:ro\" ghcr.io/whybee0405/cloudia-cms:2.1.1 cloudia-cms check"
+    "cms:check": "docker run --rm -v \"./cloudia:/app/site-config:ro\" ghcr.io/whybee0405/cloudia-cms:2.2.0 cloudia-cms check"
   },
   "dependencies": {
     "@cloudia-cms/client": "file:vendor/whybee0405-cloudia-cms-client-2.1.1.tgz",

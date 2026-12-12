@@ -1,6 +1,6 @@
 # CloudIA CMS on hypernet.co.za
 
-In December 2026 the site moved from Payload 3.91, which ran inside the Next app, to CloudIA CMS 2.1.1 in its own container. This file is the runbook: how it is wired, how it was cut over, how to roll back, and what is still open.
+In December 2026 the site moved from Payload 3.91, which ran inside the Next app, to CloudIA CMS (2.1.1 at cutover; `cloudia/cms-version` has the current pin) in its own container. This file is the runbook: how it is wired, how it was cut over, how to roll back, and what is still open.
 
 ## How it is wired
 

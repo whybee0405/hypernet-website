@@ -75,8 +75,15 @@ function renderNodes(nodes: LexicalNode[] | undefined): React.ReactNode {
         return <Tag key={index}>{renderNodes(node.children)}</Tag>
       }
 
-      case 'listitem':
-        return <li key={index}>{renderNodes(node.children)}</li>
+      case 'listitem': {
+        // A nested list arrives in an item of its own, which shows no marker and takes no number.
+        const nested = node.children?.length && node.children.every((child) => child.type === 'list')
+        return (
+          <li key={index} value={typeof node.value === 'number' ? node.value : undefined} style={nested ? { listStyle: 'none' } : undefined}>
+            {renderNodes(node.children)}
+          </li>
+        )
+      }
 
       case 'quote':
         return <blockquote key={index}>{renderNodes(node.children)}</blockquote>
